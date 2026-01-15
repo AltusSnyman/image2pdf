@@ -1,0 +1,504 @@
+# Product Requirements Document (PRD)
+## PNG to PDF Converter Web Application
+
+---
+
+## 1. Product Overview
+
+### 1.1 Product Name
+PNG to PDF Converter
+
+### 1.2 Product Description
+A client-side web application that allows users to combine multiple PNG images into a single PDF document. The application runs entirely in the browser without requiring any backend services or server-side processing.
+
+### 1.3 Target Audience
+- General users who need to combine multiple images into PDF documents
+- Students preparing document submissions
+- Professionals creating visual reports
+- Anyone needing a quick, privacy-focused image-to-PDF solution
+
+### 1.4 Key Value Propositions
+- Complete client-side processing (privacy-focused, no data uploaded to servers)
+- Simple, intuitive two-step workflow
+- No installation or sign-up required
+- Free to use
+- Works offline after initial page load
+
+---
+
+## 2. Technical Stack
+
+### 2.1 Frontend Framework
+- **React** (created via `npx create-react-app` or `npx create-vite@latest`)
+- **JavaScript/TypeScript**
+
+### 2.2 PDF Generation Library
+- **jsPDF** - Client-side PDF generation library
+- Alternative: **pdf-lib** (if more advanced features needed)
+
+### 2.3 Hosting
+- **Netlify** (static site hosting)
+- No serverless functions required
+- Simple deployment via Netlify CLI or Git integration
+
+### 2.4 Development Server
+- Standard development server (React dev server, Vite, or similar)
+- No custom server configuration needed
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 Page 1: Image Count Selection
+
+#### 3.1.1 UI Components
+- **Header/Title**: "PNG to PDF Converter"
+- **Instruction Text**: "How many images do you want to upload?"
+- **Number Input Field**:
+  - Type: Number input
+  - Minimum value: 1
+  - Maximum value: 50 (reasonable limit to prevent browser memory issues)
+  - Default value: Empty or 1
+  - Validation: Must be a positive integer
+- **Next Button**:
+  - Enabled only when valid number is entered
+  - Navigates to Page 2
+  - Visual feedback on hover/click
+
+#### 3.1.2 Validation Rules
+- Input must be a number
+- Input must be between 1 and 50
+- Display error message if validation fails
+- Prevent navigation to next page if input is invalid
+
+#### 3.1.3 User Flow
+1. User lands on Page 1
+2. User enters desired number of images
+3. User clicks "Next" button
+4. Application validates input
+5. If valid, navigate to Page 2
+6. If invalid, display error message and remain on Page 1
+
+### 3.2 Page 2: Image Upload and PDF Generation
+
+#### 3.2.1 UI Components
+- **Header/Title**: "Upload Your Images"
+- **Image Counter Display**: "Uploading X of Y images" (where Y is the number from Page 1)
+- **File Upload Interface**:
+  - Multiple file upload slots (based on number from Page 1)
+  - File input fields accepting PNG files only
+  - Visual preview of uploaded images (thumbnail)
+  - Option to remove/replace individual images
+  - Clear indication of upload order (numbered slots)
+- **Upload Progress Indicator**:
+  - Show how many images have been uploaded
+  - Visual indication (e.g., "3 of 5 images uploaded")
+- **Generate PDF Button**:
+  - Enabled only when all required images are uploaded
+  - Clear, prominent call-to-action
+  - Loading state during PDF generation
+- **Back Button**: Option to return to Page 1 and change image count
+
+#### 3.2.2 File Upload Specifications
+- **Accepted Format**: PNG only (.png)
+- **File Size Limit**: 10MB per image (configurable)
+- **Total Upload Limit**: Based on number selected on Page 1
+- **Validation**:
+  - Check file type (must be PNG)
+  - Check file size
+  - Display error if invalid file uploaded
+  - Prevent proceeding if wrong file type
+
+#### 3.2.3 Image Preview
+- Display thumbnail of each uploaded image
+- Show filename
+- Show file size
+- Include remove/replace button for each image
+- Maintain upload order visually (numbered 1, 2, 3, etc.)
+
+#### 3.2.4 PDF Generation Process
+1. User clicks "Generate PDF" button
+2. Application validates all images are uploaded
+3. Display loading indicator
+4. Process images in order:
+   - Read each PNG file
+   - Convert to format compatible with PDF
+   - Add each image as a separate page in PDF
+5. Generate PDF file
+6. Trigger browser download with filename: `combined-images-[timestamp].pdf`
+7. Display success message
+8. Offer option to generate another PDF (return to Page 1)
+
+#### 3.2.5 PDF Specifications
+- **Page Size**: A4 (default) or match image dimensions
+- **Image Placement**: Centered on page, maintain aspect ratio
+- **Image Scaling**: Fit to page while preserving aspect ratio
+- **Page Order**: Exactly matches upload order
+- **Output Filename**: `combined-images-YYYYMMDD-HHMMSS.pdf`
+
+---
+
+## 4. Non-Functional Requirements
+
+### 4.1 Performance
+- Page load time: < 3 seconds
+- Image upload processing: < 1 second per image
+- PDF generation: < 5 seconds for up to 10 images
+- Support up to 50 images without browser crash
+
+### 4.2 Browser Compatibility
+- Chrome (latest 2 versions)
+- Firefox (latest 2 versions)
+- Safari (latest 2 versions)
+- Edge (latest 2 versions)
+- Mobile browsers (iOS Safari, Chrome Mobile)
+
+### 4.3 Responsive Design
+- Mobile-first approach
+- Breakpoints:
+  - Mobile: 320px - 767px
+  - Tablet: 768px - 1023px
+  - Desktop: 1024px+
+- Touch-friendly interface for mobile devices
+
+### 4.4 Accessibility
+- WCAG 2.1 Level AA compliance
+- Keyboard navigation support
+- Screen reader compatible
+- Proper ARIA labels
+- Sufficient color contrast ratios
+
+### 4.5 Security & Privacy
+- No data sent to servers
+- All processing happens in browser
+- No cookies or tracking
+- No data persistence (unless user explicitly saves)
+
+### 4.6 Error Handling
+- Graceful handling of:
+  - Invalid file types
+  - Oversized files
+  - Browser memory limitations
+  - PDF generation failures
+- Clear, user-friendly error messages
+- Option to retry after error
+
+---
+
+## 5. User Interface Design
+
+### 5.1 Design Principles
+- Minimalist, clean interface
+- Clear visual hierarchy
+- Intuitive navigation
+- Consistent styling throughout
+- Loading states for all async operations
+
+### 5.2 Color Scheme
+- Primary: Blue (#0066CC) - action buttons, links
+- Secondary: Gray (#666666) - text, borders
+- Success: Green (#28A745) - success messages
+- Error: Red (#DC3545) - error messages
+- Background: White/Light Gray (#F8F9FA)
+
+### 5.3 Typography
+- Headings: Sans-serif, bold
+- Body: Sans-serif, regular
+- Minimum font size: 16px (for accessibility)
+
+### 5.4 Layout
+- Centered content container (max-width: 800px)
+- Consistent padding and margins
+- Card-based design for main content areas
+- Sticky header with app title
+
+---
+
+## 6. User Flows
+
+### 6.1 Happy Path
+1. User opens application
+2. User enters number of images (e.g., 5)
+3. User clicks "Next"
+4. User uploads 5 PNG images in desired order
+5. User clicks "Generate PDF"
+6. PDF is generated and automatically downloaded
+7. User sees success message
+8. User can choose to create another PDF
+
+### 6.2 Error Scenarios
+
+#### 6.2.1 Invalid Image Count
+1. User enters 0 or negative number
+2. Error message displays
+3. User corrects input
+4. User proceeds to Page 2
+
+#### 6.2.2 Wrong File Type
+1. User uploads JPG instead of PNG
+2. Error message displays: "Please upload PNG files only"
+3. User removes incorrect file
+4. User uploads correct PNG file
+
+#### 6.2.3 PDF Generation Failure
+1. User clicks "Generate PDF"
+2. Error occurs during generation
+3. Error message displays: "PDF generation failed. Please try again."
+4. User can retry or go back
+
+---
+
+## 7. Technical Implementation Details
+
+### 7.1 State Management
+- Use React hooks (useState, useEffect) for simple state management
+- State to track:
+  - Current page/step
+  - Number of images selected
+  - Uploaded images array
+  - Loading states
+  - Error states
+
+### 7.2 File Handling
+```javascript
+// Pseudo-code structure
+- Accept file input
+- Validate file type and size
+- Store file objects in state array
+- Generate preview thumbnails using FileReader
+- Maintain order based on upload sequence
+```
+
+### 7.3 PDF Generation Logic
+```javascript
+// Pseudo-code using jsPDF
+import { jsPDF } from 'jspdf';
+
+- Create new jsPDF instance
+- Loop through uploaded images array
+- For each image:
+  - Convert to base64 or blob
+  - Add new page to PDF
+  - Add image to page with scaling
+- Generate PDF blob
+- Trigger download
+```
+
+### 7.4 Routing
+- Use React Router or simple conditional rendering
+- Two main views/pages:
+  - Page 1: ImageCountSelector component
+  - Page 2: ImageUploader component
+- No URL parameters needed (can use state)
+
+---
+
+## 8. File Structure
+
+```
+png-to-pdf-converter/
+├── public/
+│   ├── index.html
+│   └── favicon.ico
+├── src/
+│   ├── components/
+│   │   ├── ImageCountSelector.jsx
+│   │   ├── ImageUploader.jsx
+│   │   ├── ImagePreview.jsx
+│   │   ├── Button.jsx
+│   │   └── ErrorMessage.jsx
+│   ├── utils/
+│   │   ├── pdfGenerator.js
+│   │   ├── fileValidator.js
+│   │   └── constants.js
+│   ├── styles/
+│   │   ├── App.css
+│   │   └── components.css
+│   ├── App.jsx
+│   ├── App.css
+│   └── index.js
+├── .gitignore
+├── package.json
+├── README.md
+└── netlify.toml
+```
+
+---
+
+## 9. Deployment
+
+### 9.1 Build Configuration
+```json
+// package.json scripts
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+```
+
+### 9.2 Netlify Configuration
+```toml
+# netlify.toml
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
+
+### 9.3 Deployment Steps
+1. Connect GitHub repository to Netlify
+2. Configure build settings
+3. Deploy on push to main branch
+4. Custom domain (optional)
+
+---
+
+## 10. Testing Requirements
+
+### 10.1 Unit Tests
+- File validation functions
+- PDF generation utility
+- Component rendering
+
+### 10.2 Integration Tests
+- Complete user flow from Page 1 to PDF download
+- Error handling scenarios
+- File upload and removal
+
+### 10.3 Manual Testing Checklist
+- [ ] Upload 1 image successfully
+- [ ] Upload maximum (50) images successfully
+- [ ] Upload wrong file type (JPG, GIF)
+- [ ] Upload oversized file
+- [ ] Generate PDF with various image counts
+- [ ] Test on multiple browsers
+- [ ] Test on mobile devices
+- [ ] Test keyboard navigation
+- [ ] Test with screen reader
+
+---
+
+## 11. Future Enhancements (Out of Scope for V1)
+
+### 11.1 Potential Features
+- Support for additional image formats (JPG, JPEG, WebP)
+- Drag-and-drop reordering of images
+- Image rotation/editing before PDF generation
+- Custom page size selection
+- Add text or annotations to PDF
+- Compress PDF output
+- Multiple page layout options (2x2 grid, etc.)
+- Save settings/preferences
+- Batch processing multiple PDFs
+- Dark mode
+
+### 11.2 Technical Improvements
+- Progressive Web App (PWA) capabilities
+- Offline functionality with service workers
+- Advanced image optimization
+- Multi-language support
+
+---
+
+## 12. Success Metrics
+
+### 12.1 Key Performance Indicators
+- User completion rate (% who complete PDF generation)
+- Average time to complete workflow
+- Error rate
+- Browser compatibility issues
+- Page load performance
+- User retention/repeat usage
+
+### 12.2 User Feedback
+- Collect feedback via optional survey after PDF generation
+- Monitor error logs
+- Track common user pain points
+
+---
+
+## 13. Dependencies
+
+### 13.1 Required NPM Packages
+```json
+{
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "jspdf": "^2.5.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.2.0"
+  }
+}
+```
+
+---
+
+## 14. Constraints and Assumptions
+
+### 14.1 Constraints
+- Browser memory limitations (large images may cause issues)
+- No server-side processing available
+- Limited to PNG format initially
+- Must work on Netlify static hosting
+
+### 14.2 Assumptions
+- Users have modern browsers with JavaScript enabled
+- Users understand basic file upload concepts
+- PNG files are the primary use case
+- Most users will upload 2-10 images (not 50)
+
+---
+
+## 15. Risks and Mitigations
+
+| Risk | Impact | Likelihood | Mitigation |
+|------|--------|------------|------------|
+| Browser memory crash with large images | High | Medium | Implement file size limits, compress images |
+| PDF generation library issues | High | Low | Test thoroughly, have fallback library |
+| Browser compatibility issues | Medium | Medium | Test on all major browsers, provide fallback |
+| Poor mobile experience | Medium | Low | Mobile-first design, responsive testing |
+| User confusion with workflow | Low | Medium | Clear instructions, intuitive UI |
+
+---
+
+## 16. Glossary
+
+- **PNG**: Portable Network Graphics, a raster-graphics file format
+- **PDF**: Portable Document Format, a file format for documents
+- **Client-side**: Processing that occurs in the user's browser
+- **jsPDF**: JavaScript library for generating PDF documents
+- **Netlify**: Platform for deploying static websites
+- **NPX**: Node Package Execute, runs Node packages
+
+---
+
+## 17. Approval and Sign-off
+
+| Role | Name | Date | Signature |
+|------|------|------|-----------|
+| Product Owner | | | |
+| Tech Lead | | | |
+| UX Designer | | | |
+| QA Lead | | | |
+
+---
+
+## Document History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | 2026-01-15 | [Author] | Initial PRD creation |
+
+---
+
+**End of Document**
