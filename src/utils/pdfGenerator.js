@@ -54,8 +54,21 @@ export const generatePDF = async (images) => {
             doc.addImage(imageInfo.img, imageInfo.format, 0, 0, imageInfo.width, imageInfo.height);
         }
 
+        // Generate PDF as Blob
+        const pdfBlob = doc.output('blob');
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+
+        // Create temporary link and trigger download
+        const link = document.createElement('a');
+        link.href = pdfUrl;
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        doc.save(`combined-images-${timestamp}.pdf`);
+        link.download = `combined-images-${timestamp}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+
+        // Cleanup
+        document.body.removeChild(link);
+        URL.revokeObjectURL(pdfUrl);
     } catch (error) {
         console.error('Error generating PDF:', error);
         throw new Error('Failed to generate PDF. Please try again.');
